@@ -1,0 +1,14 @@
+#!/bin/sh
+# TB710FU: unload the pogo keyboard driver before suspend and reload it after resume.
+# Workaround for lenovo_keyboard UART/LCD errors causing "Device or resource busy".
+case "$1" in
+    pre)
+        logger -t tb-keyboard-sleep "unloading lenovo_keyboard before $2"
+        /usr/bin/modprobe -r lenovo_keyboard 2>&1 | logger -t tb-keyboard-sleep
+        ;;
+    post)
+        logger -t tb-keyboard-sleep "reloading lenovo_keyboard after $2"
+        /usr/bin/modprobe lenovo_keyboard 2>&1 | logger -t tb-keyboard-sleep
+        ;;
+esac
+exit 0
